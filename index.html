@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Helion — AI-powered personal execution engine. Ambition is easy. Execution is everything.">
+  <title>Helion — Ambition is easy. Execution is everything.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after {
+      margin: 0; padding: 0; box-sizing: border-box;
+    }
+    :root {
+      --cream:       #f0ece4;
+      --cream-dim:   rgba(240,236,228,0.5);
+      --cream-faint: rgba(240,236,228,0.22);
+      --bg:          #050508;
+      --serif:       'Cormorant Garamond', Georgia, serif;
+      --sans:        'Inter', -apple-system, sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--cream);
+      font-family: var(--sans);
+      font-weight: 300;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── NAV ──────────────────────────────────────── */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 24px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      mix-blend-mode: normal;
+    }
+    .nav__wordmark {
+      font-family: var(--serif);
+      font-size: 13px;
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      color: var(--cream-faint);
+      font-weight: 400;
+    }
+    .nav__cta {
+      font-size: 10px;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--cream-faint);
+      text-decoration: none;
+      border: 1px solid rgba(240,236,228,0.15);
+      padding: 9px 22px;
+      transition: border-color 0.3s, color 0.3s;
+    }
+    .nav__cta:hover {
+      border-color: rgba(240,236,228,0.4);
+      color: var(--cream);
+    }
+    @media (max-width: 600px) {
+      .nav { padding: 20px 24px; }
+    }
+
+    /* ─── HERO ─────────────────────────────────────── */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 580px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 24px;
+      background: var(--bg);
+    }
+    .hero__label {
+      font-size: clamp(9px, 0.9vw, 11px);
+      letter-spacing: 0.55em;
+      text-transform: uppercase;
+      color: var(--cream-faint);
+      margin-bottom: 44px;
+    }
+    .hero__headline {
+      font-family: var(--serif);
+      font-size: clamp(40px, 6.8vw, 100px);
+      font-weight: 300;
+      line-height: 1.06;
+      letter-spacing: -0.015em;
+      max-width: 880px;
+    }
+    .hero__headline em {
+      font-style: italic;
+      color: var(--cream-dim);
+    }
+    .hero__scroll-cue {
+      position: absolute;
+      bottom: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: var(--cream-faint);
+      font-size: 9px;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      animation: cue 3s ease-in-out infinite;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .hero__scroll-cue::after {
+      content: '';
+      width: 1px;
+      height: 30px;
+      background: linear-gradient(to bottom, var(--cream-faint), transparent);
+    }
+    @keyframes cue {
+      0%,100% { opacity: 0.3; transform: translateX(-50%) translateY(0); }
+      50%      { opacity: 0.75; transform: translateX(-50%) translateY(7px); }
+    }
+
+    /* ─── ASCENT SECTION ────────────────────────────── */
+    .ascent-section {
+      position: relative;
+      width: 100%;
+      height: 600vh;
+    }
+    .ascent-sticky {
+      position: sticky;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      min-height: 580px;
+      overflow: hidden;
+    }
+    #ascent-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .ascent-stages {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .stage {
+      position: absolute;
+      width: min(680px, calc(100vw - 48px));
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      opacity: 0;
+    }
+    .stage__label {
+      display: block;
+      font-size: clamp(9px, 0.85vw, 11px);
+      font-weight: 400;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: var(--cream-faint);
+      margin-bottom: 20px;
+    }
+    .stage__headline {
+      font-family: var(--serif);
+      font-size: clamp(28px, 4.4vw, 62px);
+      font-weight: 300;
+      line-height: 1.16;
+      color: var(--cream);
+      text-shadow: 0 2px 48px rgba(0,0,0,0.9), 0 0 100px rgba(0,0,0,0.6);
+    }
+    #stage-0 .stage__headline {
+      font-style: italic;
+      font-size: clamp(30px, 4.8vw, 68px);
+      letter-spacing: 0.03em;
+    }
+
+    /* ─── FEATURE STRIP ─────────────────────────────── */
+    .features {
+      background: var(--bg);
+      padding: 120px 40px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 64px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .feature__num {
+      font-size: 10px;
+      letter-spacing: 0.4em;
+      color: var(--cream-faint);
+      margin-bottom: 20px;
+      display: block;
+    }
+    .feature__title {
+      font-family: var(--serif);
+      font-size: clamp(20px, 2vw, 28px);
+      font-weight: 300;
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+    .feature__body {
+      font-size: 13px;
+      color: var(--cream-dim);
+      line-height: 1.75;
+    }
+    @media (max-width: 768px) {
+      .features {
+        grid-template-columns: 1fr;
+        gap: 52px;
+        padding: 80px 24px;
+      }
+    }
+
+    /* ─── DIVIDER ────────────────────────────────────── */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: rgba(240,236,228,0.06);
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* ─── CTA SECTION ───────────────────────────────── */
+    .cta-section {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: var(--bg);
+      padding: 120px 24px;
+    }
+    .cta__eyebrow {
+      font-size: 10px;
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      color: var(--cream-faint);
+      margin-bottom: 36px;
+      display: block;
+    }
+    .cta__headline {
+      font-family: var(--serif);
+      font-size: clamp(36px, 5.8vw, 88px);
+      font-weight: 300;
+      line-height: 1.1;
+      margin-bottom: 52px;
+    }
+    .cta__headline em {
+      font-style: italic;
+      color: var(--cream-dim);
+    }
+    .cta__btn {
+      display: inline-block;
+      padding: 16px 48px;
+      border: 1px solid rgba(240,236,228,0.22);
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--cream);
+      text-decoration: none;
+      transition: border-color 0.35s, background 0.35s;
+    }
+    .cta__btn:hover {
+      border-color: rgba(240,236,228,0.5);
+      background: rgba(240,236,228,0.04);
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────── */
+    footer {
+      border-top: 1px solid rgba(240,236,228,0.06);
+      padding: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    footer p {
+      font-size: 11px;
+      color: var(--cream-faint);
+      letter-spacing: 0.1em;
+    }
+    @media (max-width: 600px) {
+      footer { padding: 32px 24px; flex-direction: column; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav" aria-label="Main navigation">
+    <span class="nav__wordmark">Helion</span>
+    <a href="#cta" class="nav__cta">Get early access</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <span class="hero__label">Personal Execution Engine</span>
+    <h1 class="hero__headline">
+      Ambition is easy.<br><em>Execution is everything.</em>
+    </h1>
+    <div class="hero__scroll-cue" aria-hidden="true">Scroll</div>
+  </section>
+
+  <!-- ASCENT ANIMATION -->
+  <section class="ascent-section" id="ascent-section" aria-label="The Helion story">
+    <div class="ascent-sticky" id="ascent-sticky">
+      <canvas id="ascent-canvas" aria-hidden="true"></canvas>
+      <div class="ascent-stages">
+
+        <div class="stage" id="stage-0" role="text">
+          <p class="stage__headline">The ascent begins.</p>
+        </div>
+
+        <div class="stage" id="stage-1" role="text">
+          <span class="stage__label">The journey</span>
+          <p class="stage__headline">Every goal starts as a distant feeling.</p>
+        </div>
+
+        <div class="stage" id="stage-2" role="text">
+          <span class="stage__label">The problem</span>
+          <p class="stage__headline">But without a system, ambition fades.</p>
+        </div>
+
+        <div class="stage" id="stage-3" role="text">
+          <span class="stage__label">The path</span>
+          <p class="stage__headline">Helion maps the terrain.<br>One day at a time.</p>
+        </div>
+
+        <div class="stage" id="stage-4" role="text">
+          <span class="stage__label">Your guide</span>
+          <p class="stage__headline">Artemis keeps you moving when you stall.</p>
+        </div>
+
+        <div class="stage" id="stage-5" role="text">
+          <span class="stage__label">The result</span>
+          <p class="stage__headline">Progress compounds.<br>The summit gets closer.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <div class="divider"></div>
+  <section class="features" aria-label="Features">
+    <article>
+      <span class="feature__num">01</span>
+      <h2 class="feature__title">Plan that adapts</h2>
+      <p class="feature__body">Helion breaks any goal into specific, time-bound daily actions — and replans automatically when life happens.</p>
+    </article>
+    <article>
+      <span class="feature__num">02</span>
+      <h2 class="feature__title">Artemis, your guide</h2>
+      <p class="feature__body">An AI coach that knows your history, your pace, and your patterns. No generic advice — just what you need, now.</p>
+    </article>
+    <article>
+      <span class="feature__num">03</span>
+      <h2 class="feature__title">Momentum compounds</h2>
+      <p class="feature__body">Streaks, progress bars, and weekly reviews that make the invisible visible — so you feel how far you've come.</p>
+    </article>
+  </section>
+  <div class="divider"></div>
+
+  <!-- CTA -->
+  <section class="cta-section" id="cta">
+    <div>
+      <span class="cta__eyebrow">Join the waitlist</span>
+      <h2 class="cta__headline">
+        Ready to begin<br><em>your ascent?</em>
+      </h2>
+      <a href="mailto:akshatvash@gmail.com?subject=Helion Early Access" class="cta__btn">
+        Request early access
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 Helion AI</p>
+    <p>akshatvash@gmail.com</p>
+  </footer>
+
+
+  <!-- ANIMATION ENGINE -->
+  <script>
+  (() => {
+    'use strict';
+
+    const canvas        = document.getElementById('ascent-canvas');
+    const ctx           = canvas.getContext('2d');
+    const ascentSection = document.getElementById('ascent-section');
+    const stages        = Array.from(document.querySelectorAll('.stage'));
+
+    /* Stage visibility windows [fadeIn, fullOn, startFadeOut, gone] — fraction 0-1 */
+    const STAGE_WINDOWS = [
+      [0.00, 0.05, 0.13, 0.19],
+      [0.17, 0.22, 0.31, 0.37],
+      [0.34, 0.39, 0.48, 0.54],
+      [0.51, 0.56, 0.65, 0.71],
+      [0.68, 0.73, 0.82, 0.88],
+      [0.86, 0.91, 1.00, 1.00],
+    ];
+
+    /* Mountain layers — {x: 0-1, h: 0-1} peaks per layer */
+    const MTN = {
+      far: [
+        {x:-0.02,h:.10},{x:.08,h:.16},{x:.17,h:.12},{x:.27,h:.20},{x:.37,h:.14},
+        {x:.47,h:.22},{x:.56,h:.15},{x:.66,h:.18},{x:.75,h:.12},{x:.84,h:.20},{x:.93,h:.14},{x:1.02,h:.10},
+      ],
+      mid: [
+        {x:-0.04,h:.22},{x:.07,h:.30},{x:.18,h:.24},{x:.28,h:.36},{x:.38,h:.27},
+        {x:.47,h:.38},{x:.55,h:.29},{x:.64,h:.40},{x:.73,h:.28},{x:.82,h:.34},{x:.91,h:.26},{x:1.04,h:.22},
+      ],
+      near: [
+        {x:-.06,h:.28},{x:.05,h:.38},{x:.14,h:.30},{x:.23,h:.44},{x:.33,h:.36},
+        {x:.42,h:.50},{x:.50,h:.58},{x:.58,h:.50},{x:.67,h:.36},{x:.77,h:.44},
+        {x:.86,h:.30},{x:.95,h:.40},{x:1.06,h:.28},
+      ],
+    };
+
+    /* Stars — deterministic (no Math.random) */
+    const STARS = Array.from({length:140}, (_,i) => ({
+      x: fract(Math.sin(i*127.31)*43758.5),
+      y: fract(Math.sin(i* 91.19)*21978.3) * 0.62,
+      r: 0.35 + fract(Math.sin(i* 53.73)*17823.1) * 1.1,
+      tw: fract(Math.sin(i* 31.41)* 9876.5),
+    }));
+
+    /* ── Utilities ── */
+    function fract(x)        { return x - Math.floor(x); }
+    function lerp(a,b,t)     { return a + (b-a)*t; }
+    function clamp(x,lo,hi)  { return Math.max(lo, Math.min(hi, x)); }
+    function smoothstep(e0,e1,x) {
+      const t = clamp((x-e0)/(e1-e0), 0, 1);
+      return t*t*(3-2*t);
+    }
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
+    }
+    function parseHex(h) {
+      return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+    }
+    function toHex(r,g,b) {
+      return '#'+[r,g,b].map(v=>clamp(v,0,255).toString(16).padStart(2,'0')).join('');
+    }
+    function lerpHex(a,b,t) {
+      const pa=parseHex(a), pb=parseHex(b);
+      return toHex(Math.round(lerp(pa[0],pb[0],t)), Math.round(lerp(pa[1],pb[1],t)), Math.round(lerp(pa[2],pb[2],t)));
+    }
+    function hexAlpha(hex,a) {
+      const [r,g,bl]=parseHex(hex);
+      return `rgba(${r},${g},${bl},${a})`;
+    }
+
+    /* ── Stage opacity ── */
+    function stageOpacity(i,p) {
+      const [fi,fv,fo,fg] = STAGE_WINDOWS[i];
+      if (p<=fi || p>=fg) return 0;
+      if (p<fv) return smoothstep(fi,fv,p);
+      if (p>fo) return 1-smoothstep(fo,fg,p);
+      return 1;
+    }
+
+    /* ── Scroll progress 0→1 ── */
+    function getProgress() {
+      const rect  = ascentSection.getBoundingClientRect();
+      const total = ascentSection.offsetHeight - window.innerHeight;
+      return clamp(-rect.top / total, 0, 1);
+    }
+
+    /* ── Resize (DPR-aware) ── */
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      const w   = canvas.clientWidth;
+      const h   = canvas.clientHeight;
+      if (canvas.width  !== Math.round(w*dpr) ||
+          canvas.height !== Math.round(h*dpr)) {
+        canvas.width  = Math.round(w*dpr);
+        canvas.height = Math.round(h*dpr);
+        ctx.scale(dpr,dpr);
+      }
+    }
+
+    /* ── Draw mountain silhouette ── */
+    function drawMountains(peaks, horizonY, scale, fill) {
+      const W=canvas.clientWidth, H=canvas.clientHeight;
+      ctx.save();
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      ctx.lineTo(0, horizonY);
+      for (let i=0; i<peaks.length; i++) {
+        const p   = peaks[i];
+        const px  = p.x*W;
+        const py  = horizonY - p.h*scale*H;
+        if (i===0) {
+          ctx.lineTo(px, py);
+        } else {
+          const prev=peaks[i-1];
+          const cpx=(prev.x*W+px)/2;
+          const cpy=horizonY - Math.min(prev.h,p.h)*0.18*scale*H;
+          ctx.quadraticCurveTo(cpx, cpy, px, py);
+        }
+      }
+      ctx.lineTo(W, horizonY);
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* ── Main draw ── */
+    function draw(progress) {
+      const W=canvas.clientWidth, H=canvas.clientHeight;
+      if (!W || !H) return;
+      ctx.clearRect(0,0,W,H);
+
+      const horizonY = H*0.62;
+      const mtScale  = 0.56;
+
+      /* Sky */
+      let skyTop, skyMid, skyHorizonLow, skyHorizonHigh;
+      if (progress < 0.45) {
+        const t = progress/0.45;
+        skyTop          = lerpHex('#020210','#0c0924',t);
+        skyMid          = lerpHex('#05052e','#160a38',t);
+        skyHorizonLow   = lerpHex('#0a0630','#35104a',t);
+        skyHorizonHigh  = lerpHex('#140830','#5c1a28',t);
+      } else {
+        const t = (progress-0.45)/0.55;
+        skyTop          = lerpHex('#0c0924','#07060f',t);
+        skyMid          = lerpHex('#160a38','#1a0615',t);
+        skyHorizonLow   = lerpHex('#35104a','#9b2d0a',t);
+        skyHorizonHigh  = lerpHex('#5c1a28','#e06818',t);
+      }
+      const skyGrad = ctx.createLinearGradient(0,0,0,horizonY);
+      skyGrad.addColorStop(0,    skyTop);
+      skyGrad.addColorStop(0.40, skyMid);
+      skyGrad.addColorStop(0.75, skyHorizonLow);
+      skyGrad.addColorStop(1.00, skyHorizonHigh);
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0,0,W,horizonY);
+
+      /* Ground */
+      ctx.fillStyle = '#050508';
+      ctx.fillRect(0, horizonY, W, H-horizonY+1);
+
+      /* Stars */
+      const starFade = 1 - smoothstep(0.05,0.55,progress);
+      if (starFade > 0.01) {
+        const t = performance.now()*0.001;
+        ctx.save();
+        STARS.forEach(s => {
+          const twink = 0.65 + 0.35*Math.sin(t*(0.8+s.tw*1.5)+s.tw*6.28);
+          ctx.globalAlpha = starFade * twink * (0.35 + s.r/1.45*0.65);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(s.x*W, s.y*H, s.r*0.65, 0, Math.PI*2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        ctx.restore();
+      }
+
+      /* Sun */
+      const sunAppear = smoothstep(0.06,0.20,progress);
+      if (sunAppear > 0) {
+        const centralPeak = MTN.near.find(p=>p.x===0.50);
+        const peakY   = horizonY - centralPeak.h*mtScale*H;
+        const sunStartY = horizonY + H*0.08;
+        const sunEndY   = peakY   - H*0.14;
+        const sunY      = lerp(sunStartY, sunEndY, easeInOutCubic(clamp(progress*1.05,0,1)));
+        const sunR      = Math.min(W,H)*(0.044+progress*0.012);
+
+        /* glow */
+        const glowR    = sunR*(4+progress*3.5);
+        const glowOuter = progress<0.5 ? '#ff5500' : '#ff8820';
+        const glowGrad = ctx.createRadialGradient(W/2,sunY,sunR*0.5, W/2,sunY,glowR);
+        glowGrad.addColorStop(0,   hexAlpha(glowOuter, sunAppear*0.45));
+        glowGrad.addColorStop(0.35,hexAlpha(glowOuter, sunAppear*0.18));
+        glowGrad.addColorStop(0.7, hexAlpha('#ff2200', sunAppear*0.06));
+        glowGrad.addColorStop(1,   'rgba(0,0,0,0)');
+        ctx.fillStyle = glowGrad;
+        ctx.beginPath();
+        ctx.arc(W/2,sunY,glowR,0,Math.PI*2);
+        ctx.fill();
+
+        /* horizon warm band when sun is low */
+        if (sunY > horizonY - H*0.15) {
+          const bs = smoothstep(horizonY+H*.08, horizonY-H*.05, sunY)*sunAppear;
+          if (bs>0) {
+            const bg = ctx.createLinearGradient(0,horizonY-60,0,horizonY+40);
+            bg.addColorStop(0,'rgba(0,0,0,0)');
+            bg.addColorStop(0.4,hexAlpha('#d04000',bs*0.4));
+            bg.addColorStop(1,'rgba(0,0,0,0)');
+            ctx.fillStyle=bg;
+            ctx.fillRect(0,horizonY-60,W,100);
+          }
+        }
+
+        /* disc */
+        const discCore  = progress<0.6 ? '#ffcc60' : '#ffe080';
+        const discOuter = progress<0.6 ? '#ff5800' : '#ff8820';
+        const discGrad  = ctx.createRadialGradient(W/2,sunY,0, W/2,sunY,sunR);
+        discGrad.addColorStop(0,   hexAlpha('#fffff0',sunAppear));
+        discGrad.addColorStop(0.45,hexAlpha(discCore, sunAppear));
+        discGrad.addColorStop(1,   hexAlpha(discOuter,sunAppear*0.9));
+        ctx.fillStyle=discGrad;
+        ctx.beginPath();
+        ctx.arc(W/2,sunY,sunR,0,Math.PI*2);
+        ctx.fill();
+      }
+
+      /* Mountains */
+      const farTint  = progress<0.4 ? hexAlpha('#160a2a',0.72) : hexAlpha(lerpHex('#2a0d08','#180508',(progress-0.4)/0.6),0.65);
+      const midTint  = progress<0.35? hexAlpha('#0c0518',0.90) : hexAlpha(lerpHex('#1a0608','#0d0406',(progress-0.35)/0.65),0.92);
+      drawMountains(MTN.far,  horizonY, mtScale*0.48, farTint);
+      drawMountains(MTN.mid,  horizonY, mtScale*0.72, midTint);
+      drawMountains(MTN.near, horizonY, mtScale,      '#050508');
+
+      /* Atmospheric haze */
+      if (progress>0.15) {
+        const ha = smoothstep(0.15,0.45,progress)*0.28;
+        const hc = progress<0.6 ? hexAlpha('#7a2008',ha) : hexAlpha(lerpHex('#8b2008','#d05010',(progress-0.6)/0.4),ha);
+        const hg = ctx.createLinearGradient(0,horizonY-70,0,horizonY+60);
+        hg.addColorStop(0,'rgba(0,0,0,0)');
+        hg.addColorStop(0.45,hc);
+        hg.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.fillStyle=hg;
+        ctx.fillRect(0,horizonY-70,W,130);
+      }
+
+      /* Text stages */
+      stages.forEach((el,i) => { el.style.opacity = stageOpacity(i,progress); });
+    }
+
+    /* ── Resize observer ── */
+    let resizeTimer;
+    new ResizeObserver(() => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        ctx.resetTransform();
+        resize();
+        draw(getProgress());
+      }, 30);
+    }).observe(canvas);
+
+    /* ── Scroll ── */
+    let ticking=false;
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking=true;
+        requestAnimationFrame(() => { resize(); draw(getProgress()); ticking=false; });
+      }
+    }, { passive:true });
+
+    /* ── Continuous loop for star twinkle ── */
+    (function loop() {
+      const p=getProgress();
+      if (p>0 && p<1) { resize(); draw(p); }
+      requestAnimationFrame(loop);
+    })();
+
+    /* ── Init ── */
+    resize();
+    draw(0);
+  })();
+  </script>
+</body>
+</html>
